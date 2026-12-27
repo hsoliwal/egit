@@ -838,6 +838,12 @@ public class UIText extends NLS {
 	public static String GitServersPreferencePage_AddLabel;
 
 	/** */
+	public static String GitServersPreferencePage_BranchNameLookupLabel;
+
+	/** */
+	public static String GitServersPreferencePage_BranchNameLookupTooltip;
+
+	/** */
 	public static String GitServersPreferencePage_Description;
 
 	/** */
@@ -3275,6 +3281,48 @@ public class UIText extends NLS {
 	public static String AbstractFetchFromHostPage_UriLabel;
 
 	/** */
+	public static String AbstractFetchFromHostPage_UpdatingBranchTaskName;
+
+	/** */
+	public static String AbstractFetchFromHostPage_UpdateBranchFailed;
+
+	/** */
+	public static String AbstractFetchFromHostPage_UpdateBranchButton;
+
+	/** */
+	public static String AbstractFetchFromHostPage_ResetBranchButton;
+
+	/** */
+	public static String AbstractFetchFromHostPage_ExistingBranchTitle;
+
+	/** */
+	public static String AbstractFetchFromHostPage_ExistingBranchMessage;
+
+	/** */
+	public static String AbstractFetchFromHostPage_CreateBranchButton;
+
+	/** */
+	public static String AbstractFetchFromHostPage_TrackingBranchMessage;
+
+	/** */
+	public static String AbstractFetchFromHostPage_CreateBranchHint;
+
+	/** */
+	public static String AbstractFetchFromHostPage_BranchResetCurrentMessage;
+
+	/** */
+	public static String AbstractFetchFromHostPage_BranchDivergedMessage;
+
+	/** */
+	public static String AbstractFetchFromHostPage_BranchBehindMessage;
+
+	/** */
+	public static String FetchChangeFromServerPage_BranchNameLookupJob;
+
+	/** */
+	public static String FetchChangeFromServerPage_BranchInWorktreeHint;
+
+	/** */
 	public static String FetchGerritChangePage_ChangeLabel;
 
 	/** */
@@ -3293,6 +3341,9 @@ public class UIText extends NLS {
 	public static String FetchGerritChangeWizard_WizardTitle;
 
 	/** */
+	public static String GitServer_MergeRequestBranchRefNameSuggestion;
+
+	/** */
 	public static String GitServer_MergeRequestContentAssistLabel;
 
 	/** */
@@ -3306,6 +3357,9 @@ public class UIText extends NLS {
 
 	/** */
 	public static String GitServer_MergeRequestSingular;
+
+	/** */
+	public static String GitServer_PullRequestBranchRefNameSuggestion;
 
 	/** */
 	public static String GitServer_PullRequestContentAssistLabel;
@@ -5463,6 +5517,21 @@ public class UIText extends NLS {
 	public static String NewRemoteDialog_DialogTitle;
 
 	/** */
+	public static String NewProjectWizardHelper_CannotMoveProjectWarning;
+
+	/** */
+	public static String NewProjectWizardHelper_ConnectErrorTitle;
+
+	/** */
+	public static String NewProjectWizardHelper_DestinationExistsWarning;
+
+	/** */
+	public static String NewProjectWizardHelper_NoLocalLocationWarning;
+
+	/** */
+	public static String NewProjectWizardHelper_OutsideRepositoryWarning;
+
+	/** */
 	public static String NewRemoteDialog_FetchRadio;
 
 	/** */
@@ -6612,19 +6681,52 @@ public class UIText extends NLS {
 	public static String CloseAllProjectsCommand_jobTitle;
 
 	/** */
+	public static String CloseAllProjectsCommand_jobTitleMultiple;
+
+	/** */
 	public static String OpenAllProjectsCommand_jobTitle;
 
 	/** */
 	public static String OpenAllProjectsCommand_skippedWithoutDescription;
 
 	/** */
+	public static String OpenAllProjectsCommand_jobTitleMultiple;
+
+	/** */
 	public static String CloseProjectsOutsideRepositoryCommand_jobTitle;
+
+	/** */
+	public static String CloseProjectsOutsideRepositoryCommand_jobTitleMultiple;
 
 	/** */
 	public static String CloseProjectsOutsideRepositoryCommand_confirmTitle;
 
 	/** */
 	public static String CloseProjectsOutsideRepositoryCommand_confirmMessage;
+
+	/** */
+	public static String CloseProjectsOutsideRepositoryCommand_confirmMessageMultiple;
+
+	/** */
+	public static String SwitchWorktreeCommand_dialogTitle;
+
+	/** */
+	public static String SwitchWorktreeCommand_dialogMessage;
+
+	/** */
+	public static String SwitchWorktreeCommand_discardButton;
+
+	/** */
+	public static String SwitchWorktreeCommand_discardMessage;
+
+	/** */
+	public static String SwitchWorktreeCommand_jobTitle;
+
+	/** */
+	public static String SwitchWorktreeCommand_failed;
+
+	/** */
+	public static String SwitchWorktreeCommand_skippedMessage;
 
 	static {
 		initializeMessages(BUNDLE_NAME, UIText.class);
