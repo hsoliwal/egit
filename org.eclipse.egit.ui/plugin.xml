@@ -2721,7 +2721,7 @@
          <activeWhen>
             <and>
                <count
-                     value="1">
+                     value="+">
                </count>
                <iterate>
                   <instanceof
@@ -2736,6 +2736,25 @@
             commandId="org.eclipse.egit.ui.RepositoriesViewOpenAllProjects">
          <class
                class="org.eclipse.egit.ui.internal.repository.tree.command.OpenAllProjectsCommand">
+         </class>
+         <activeWhen>
+            <and>
+               <count
+                     value="+">
+               </count>
+               <iterate>
+                  <instanceof
+                        value="org.eclipse.egit.ui.internal.repository.tree.RepositoryNode">
+                  </instanceof>
+                  <test property="GitRepository.isBare" value="false" />
+               </iterate>
+            </and>
+         </activeWhen>
+      </handler>
+      <handler
+            commandId="org.eclipse.egit.ui.RepositoriesViewSwitchWorktree">
+         <class
+               class="org.eclipse.egit.ui.internal.repository.tree.command.SwitchWorktreeCommand">
          </class>
          <activeWhen>
             <and>
@@ -2759,7 +2778,7 @@
          <activeWhen>
             <and>
                <count
-                     value="1">
+                     value="+">
                </count>
                <iterate>
                   <instanceof
@@ -5759,6 +5778,17 @@
                         <test property="GitRepository.isBare" value="false" />
                      </iterate>
                   </and>
+                  <and>
+                     <count
+                           value="+">
+                     </count>
+                     <iterate>
+                        <instanceof
+                              value="org.eclipse.egit.ui.internal.repository.tree.RepositoryNode">
+                        </instanceof>
+                        <test property="GitRepository.isBare" value="false" />
+                     </iterate>
+                  </and>
                </or>
             </visibleWhen>
             <command
@@ -5783,6 +5813,12 @@
             <command
                   commandId="org.eclipse.egit.ui.RepositoriesViewCloseProjectsOutsideRepository"
                   label="%RepoViewCloseProjectsOutsideRepository.label"
+                  style="push">
+               <visibleWhen checkEnabled="true" />
+            </command>
+            <command
+                  commandId="org.eclipse.egit.ui.RepositoriesViewSwitchWorktree"
+                  label="%RepoViewSwitchWorktree.label"
                   style="push">
                <visibleWhen checkEnabled="true" />
             </command>
@@ -7187,6 +7223,12 @@
             id="org.eclipse.egit.ui.RepositoriesViewCloseProjectsOutsideRepository"
             name="%CloseProjectsOutsideRepositoryCommand"
             description="%CloseProjectsOutsideRepositoryCommand_description">
+      </command>
+      <command
+            categoryId="org.eclipse.egit.ui.commandCategory"
+            id="org.eclipse.egit.ui.RepositoriesViewSwitchWorktree"
+            name="%SwitchWorktreeCommand"
+            description="%SwitchWorktreeCommand_description">
       </command>
       <command
             categoryId="org.eclipse.egit.ui.commandCategory"

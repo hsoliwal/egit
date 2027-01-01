@@ -14,13 +14,18 @@
  *******************************************************************************/
 package org.eclipse.egit.ui.view.repositories;
 
+import static org.eclipse.swtbot.swt.finder.waits.Conditions.shellCloses;
 import static org.eclipse.swtbot.swt.finder.waits.Conditions.widgetIsEnabled;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import java.io.File;
+import java.nio.file.Files;
 
+import org.eclipse.core.resources.IProject;
+import org.eclipse.core.resources.ResourcesPlugin;
 import org.eclipse.core.runtime.IPath;
 import org.eclipse.core.runtime.Path;
 import org.eclipse.egit.core.RepositoryUtil;
@@ -32,6 +37,7 @@ import org.eclipse.egit.ui.test.TestUtil;
 import org.eclipse.jface.dialogs.IDialogConstants;
 import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.lib.Constants;
+import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.lib.RepositoryCache.FileKey;
 import org.eclipse.jgit.util.FS;
 import org.eclipse.swt.dnd.Clipboard;
@@ -348,6 +354,60 @@ public class GitRepositoriesViewRepoHandlingTest extends
 	}
 
 	@Test
+	public void testCloneFinishOnUriPage() throws Exception {
+		try (Git git = Git.open(repositoryFile)) {
+			git.branchCreate().setName("other").call();
+		}
+		File destination = new File(RepositoryUtil.getDefaultRepositoryDir(),
+				repositoryFile.getParentFile().getName());
+		SWTBotShell shell = openCloneWizardOnUriPage();
+		shell.bot().button(IDialogConstants.FINISH_LABEL).click();
+		TestUtil.joinJobs(JobFamilies.CLONE);
+		try (Git cloned = Git.open(destination)) {
+			Repository repository = cloned.getRepository();
+			assertEquals(Constants.MASTER, repository.getBranch());
+			assertNotNull(repository.exactRef(Constants.R_REMOTES
+					+ Constants.DEFAULT_REMOTE_NAME + "/" + Constants.MASTER));
+			assertNotNull(repository.exactRef(Constants.R_REMOTES
+					+ Constants.DEFAULT_REMOTE_NAME + "/other"));
+			assertTrue(new File(destination, FILE1_PATH).isFile());
+			assertTrue(cloned.status().call().isClean());
+		}
+	}
+
+	@Test
+	public void testCloneFinishOnUriPageNeedsEmptyDestination()
+			throws Exception {
+		File destination = new File(RepositoryUtil.getDefaultRepositoryDir(),
+				repositoryFile.getParentFile().getName());
+		assertTrue(destination.mkdirs());
+		assertTrue(new File(destination, "existing.txt").createNewFile());
+		SWTBotShell shell = openCloneWizardOnUriPage();
+		shell.bot().button(IDialogConstants.FINISH_LABEL).click();
+		assertTrue(shell.isOpen());
+		assertFalse(new File(destination, Constants.DOT_GIT).exists());
+		shell.bot().button(IDialogConstants.CANCEL_LABEL).click();
+	}
+
+	private SWTBotShell openCloneWizardOnUriPage() throws Exception {
+		clearView();
+		refreshAndWait();
+		getOrOpenView()
+				.toolbarButton(myUtil
+						.getPluginLocalizedValue("RepoViewCloneRepository.tooltip"))
+				.click();
+		SWTBotShell shell = bot.shell(UIText.GitCloneWizard_title);
+		shell.bot().tree().select("Clone URI");
+		shell.bot().button(IDialogConstants.NEXT_LABEL).click();
+		shell.bot()
+				.textInGroup(UIText.RepositorySelectionPage_groupLocation, 0)
+				.setText(repositoryFile.getPath());
+		bot.waitUntil(widgetIsEnabled(
+				shell.bot().button(IDialogConstants.FINISH_LABEL)));
+		return shell;
+	}
+
+	@Test
 	public void testCloneWithViewClosed() throws Exception {
 		clearView();
 		refreshAndWait();
@@ -476,4 +536,47 @@ public class GitRepositoriesViewRepoHandlingTest extends
 		TestUtil.waitUntilTreeHasNodeContainsText(bot, tree, text, 10000);
 	}
 
+	@Test
+	public void testSwitchToWorktree() throws Exception {
+		clearView();
+		RepositoryUtil.INSTANCE.addConfiguredRepository(repositoryFile);
+		File worktree = new File(getTestDirectory(), "linkedWorktree");
+		java.nio.file.Path gitDir = repositoryFile.toPath().resolve("worktrees/linked");
+		java.nio.file.Path projectDir = worktree.toPath().resolve(PROJ1);
+		Files.createDirectories(gitDir);
+		Files.createDirectories(projectDir);
+		java.nio.file.Path dotGit = worktree.toPath().resolve(Constants.DOT_GIT);
+		Files.writeString(dotGit, Constants.GITDIR + gitDir);
+		Files.writeString(gitDir.resolve(Constants.GITDIR_FILE),
+				dotGit.toString());
+		Files.writeString(gitDir.resolve(Constants.COMMONDIR_FILE), "../..");
+		Files.writeString(gitDir.resolve(Constants.HEAD),
+				"ref: refs/heads/stable");
+		IProject project = ResourcesPlugin.getWorkspace().getRoot()
+				.getProject(PROJ1);
+		Files.copy(project.getFile(".project").getLocation().toPath(),
+				projectDir.resolve(".project"));
+		refreshAndWait();
+
+		SWTBotTree tree = getOrOpenView().bot().tree();
+		myRepoViewUtil.getRootItem(tree, repositoryFile).select();
+		ContextMenuHelper.clickContextMenu(tree,
+				myUtil.getPluginLocalizedValue("RepoViewProjectsMenu.label"),
+				myUtil.getPluginLocalizedValue(
+						"RepoViewSwitchWorktree.label"));
+		SWTBotShell dialog = bot
+				.shell(UIText.SwitchWorktreeCommand_dialogTitle);
+		assertEquals("linkedWorktree [stable] - " + worktree.getPath(),
+				dialog.bot().table().getTableItem(0).getText());
+		dialog.bot().button(IDialogConstants.OK_LABEL).click();
+
+		bot.waitUntil(shellCloses(dialog));
+
+		// PROJ2 does not exist in the worktree
+		SWTBotShell skipped = bot
+				.shell(UIText.SwitchWorktreeCommand_dialogTitle);
+		skipped.bot().button(IDialogConstants.OK_LABEL).click();
+		assertEquals(projectDir.toFile(), project.getLocation().toFile());
+		assertTrue(RepositoryUtil.INSTANCE.contains(gitDir.toString()));
+	}
 }
